@@ -67,6 +67,7 @@
     .item-top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:13px; }
     .item-name { font-weight:650; font-size:14px; }
     .item-value { color:var(--green); font-weight:750; font-size:14px; font-variant-numeric:tabular-nums; }
+    .item-value.cancelled { color:var(--muted); letter-spacing:.06em; }
     .item .track { height:7px; }
     .footer { display:flex; justify-content:space-between; gap:12px; margin-top:24px; color:#718278; font-size:11px; }
     .footer strong { color:#9aaca0; font-weight:600; }
@@ -121,13 +122,14 @@
       { name: "Плагины и системы", progress: 53 },
       { name: "Структуры и генерация мира", progress: 7 },
       { name: "Мобы и боссы", progress: 2 },
-      { name: "Квесты и сюжет", progress: 11 },
+      { name: "Квесты и сюжет", status: "ОТМЕНЁН" },
       { name: "Предметы и артефакты", progress: 0 },
       { name: "Настройка сервера", progress: 15 }
     ];
 
     const clamp = value => Math.max(0, Math.min(100, Number(value) || 0));
-    const average = Math.round(stages.reduce((sum, stage) => sum + clamp(stage.progress), 0) / stages.length);
+    const activeStages = stages.filter(stage => !stage.status);
+    const average = Math.round(activeStages.reduce((sum, stage) => sum + clamp(stage.progress), 0) / activeStages.length);
     const overallFill = document.getElementById("overall-fill");
     const overallValue = document.getElementById("overall-value");
     const overallTrack = document.getElementById("overall-track");
@@ -141,21 +143,31 @@
     requestAnimationFrame(() => { overallFill.style.width = average + "%"; });
 
     const container = document.getElementById("stages");
-    stages.forEach((stage, index) => {
-      const value = clamp(stage.progress);
+    stages.forEach(stage => {
       const article = document.createElement("article");
       article.className = "item";
-      article.innerHTML = `
-        <div class="item-top">
-          <span class="item-name"></span>
-          <span class="item-value">${value}%</span>
-        </div>
-        <div class="track" role="progressbar" aria-label="Прогресс этапа" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}">
-          <div class="fill"></div>
-        </div>`;
+      article.innerHTML = stage.status
+        ? `
+          <div class="item-top">
+            <span class="item-name"></span>
+            <span class="item-value cancelled"></span>
+          </div>`
+        : `
+          <div class="item-top">
+            <span class="item-name"></span>
+            <span class="item-value">${clamp(stage.progress)}%</span>
+          </div>
+          <div class="track" role="progressbar" aria-label="Прогресс этапа" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${clamp(stage.progress)}">
+            <div class="fill"></div>
+          </div>`;
       article.querySelector(".item-name").textContent = stage.name;
+      if (stage.status) {
+        article.querySelector(".item-value").textContent = stage.status;
+      }
       container.appendChild(article);
-      requestAnimationFrame(() => { article.querySelector(".fill").style.width = value + "%"; });
+      if (!stage.status) {
+        requestAnimationFrame(() => { article.querySelector(".fill").style.width = clamp(stage.progress) + "%"; });
+      }
     });
   </script>
 </body>
