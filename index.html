@@ -64,10 +64,28 @@
       padding:18px; border:1px solid var(--line); border-radius:16px;
       background:var(--panel); backdrop-filter:blur(8px);
     }
+    .item.cancelled-item {
+      position:relative; overflow:hidden; padding-top:48px;
+      border-color:rgba(224,82,82,.28);
+      background:linear-gradient(145deg, rgba(34,29,29,.94), rgba(17,21,19,.96));
+    }
+    .cancelled-item::before,
+    .cancelled-item::after {
+      content:""; position:absolute; width:112px; height:112px; pointer-events:none; opacity:.55;
+      background:
+        repeating-radial-gradient(circle at 100% 0%, transparent 0 10px, rgba(196,211,201,.34) 10.5px 11px, transparent 11.5px 20px),
+        repeating-conic-gradient(from 0deg at 100% 0%, transparent 0deg 14deg, rgba(196,211,201,.28) 14.5deg 15deg, transparent 15.5deg 30deg);
+    }
+    .cancelled-item::before { top:0; right:0; }
+    .cancelled-item::after { bottom:0; left:0; transform:rotate(180deg); }
+    .cancelled-banner {
+      position:absolute; top:13px; left:18px; z-index:1;
+      color:#ff7777; font-size:11px; font-weight:850; letter-spacing:.16em;
+      text-transform:uppercase; text-shadow:0 0 12px rgba(255,75,75,.22);
+    }
     .item-top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:13px; }
     .item-name { font-weight:650; font-size:14px; }
     .item-value { color:var(--green); font-weight:750; font-size:14px; font-variant-numeric:tabular-nums; }
-    .item-value.cancelled { color:var(--muted); letter-spacing:.06em; }
     .item .track { height:7px; }
     .footer { display:flex; justify-content:space-between; gap:12px; margin-top:24px; color:#718278; font-size:11px; }
     .footer strong { color:#9aaca0; font-weight:600; }
@@ -145,12 +163,12 @@
     const container = document.getElementById("stages");
     stages.forEach(stage => {
       const article = document.createElement("article");
-      article.className = "item";
+      article.className = stage.status ? "item cancelled-item" : "item";
       article.innerHTML = stage.status
         ? `
+          <div class="cancelled-banner">ОТМЕНЕНО</div>
           <div class="item-top">
             <span class="item-name"></span>
-            <span class="item-value cancelled"></span>
           </div>`
         : `
           <div class="item-top">
@@ -161,9 +179,6 @@
             <div class="fill"></div>
           </div>`;
       article.querySelector(".item-name").textContent = stage.name;
-      if (stage.status) {
-        article.querySelector(".item-value").textContent = stage.status;
-      }
       container.appendChild(article);
       if (!stage.status) {
         requestAnimationFrame(() => { article.querySelector(".fill").style.width = clamp(stage.progress) + "%"; });
