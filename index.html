@@ -61,27 +61,24 @@
     .section-head span { color:var(--muted); font-size:12px; }
     .grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
     .item {
+      position:relative; overflow:hidden;
       padding:18px; border:1px solid var(--line); border-radius:16px;
       background:var(--panel); backdrop-filter:blur(8px);
     }
-    .item.cancelled-item {
-      position:relative; overflow:hidden; padding-top:48px;
-      border-color:rgba(224,82,82,.28);
-      background:linear-gradient(145deg, rgba(34,29,29,.94), rgba(17,21,19,.96));
-    }
-    .cancelled-item::before,
-    .cancelled-item::after {
+    .item::before,
+    .item::after {
       content:""; position:absolute; width:112px; height:112px; pointer-events:none; opacity:.55;
       background:
         repeating-radial-gradient(circle at 100% 0%, transparent 0 10px, rgba(196,211,201,.34) 10.5px 11px, transparent 11.5px 20px),
         repeating-conic-gradient(from 0deg at 100% 0%, transparent 0deg 14deg, rgba(196,211,201,.28) 14.5deg 15deg, transparent 15.5deg 30deg);
     }
-    .cancelled-item::before { top:0; right:0; }
-    .cancelled-item::after { bottom:0; left:0; transform:rotate(180deg); }
+    .item::before { top:0; right:0; }
+    .item::after { bottom:0; left:0; transform:rotate(180deg); }
     .cancelled-banner {
-      position:absolute; top:13px; left:18px; z-index:1;
+      margin:0 0 12px; padding:7px 12px; border:1px solid rgba(255,100,100,.28);
+      border-radius:10px; background:rgba(100,24,24,.22);
       color:#ff7777; font-size:11px; font-weight:850; letter-spacing:.16em;
-      text-transform:uppercase; text-shadow:0 0 12px rgba(255,75,75,.22);
+      text-align:center; text-transform:uppercase; text-shadow:0 0 12px rgba(255,75,75,.22);
     }
     .item-top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:13px; }
     .item-name { font-weight:650; font-size:14px; }
@@ -122,6 +119,7 @@
       <h3>Этапы разработки</h3>
       <span>Текущий статус проекта</span>
     </div>
+    <div class="cancelled-banner">ОТМЕНЕНО</div>
     <section class="grid" id="stages" aria-label="Прогресс этапов"></section>
 
     <footer class="footer">
@@ -163,10 +161,9 @@
     const container = document.getElementById("stages");
     stages.forEach(stage => {
       const article = document.createElement("article");
-      article.className = stage.status ? "item cancelled-item" : "item";
+      article.className = "item";
       article.innerHTML = stage.status
         ? `
-          <div class="cancelled-banner">ОТМЕНЕНО</div>
           <div class="item-top">
             <span class="item-name"></span>
           </div>`
